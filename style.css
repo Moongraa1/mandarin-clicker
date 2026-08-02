@@ -1,0 +1,1078 @@
+/* === Базовые настройки и переменные === */
+:root {
+    --bg-color: #f4f8ff;
+    --primary-orange: #ff8c00;
+    --primary-green: #2e8b57;
+    --dark-text: #2c3e50;
+    --light-text: #ffffff;
+    --card-bg: #ffffff;
+    --shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    --border-radius: 20px;
+    --font-family: 'Montserrat', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent; /* Убираем синее выделение при клике на мобильных */
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden; /* Запрещаем прокрутку всей страницы */
+    font-family: var(--font-family);
+    background-color: var(--bg-color);
+    color: var(--dark-text);
+}
+
+/* === Основной контейнер игры === */
+#game-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    max-width: 500px; /* Ограничиваем ширину на десктопах для вида смартфона */
+    margin: 0 auto;
+    background-image: url('gameimages/fon3.jpg');
+    background-size: cover; /* Растягиваем фон, чтобы он полностью покрывал контейнер */
+    background-repeat: no-repeat; /* Запрещаем повторение фона */
+    background-position: center;
+    position: relative;
+}
+
+/* Псевдо-элемент для затемнения фона и градиентов */
+#game-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 75%, rgba(0,0,0,0.4) 100%),
+        rgba(0, 0, 0, 0.25);
+    z-index: 0;
+}
+
+
+/* === Верхняя панель === */
+#top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border-bottom-left-radius: var(--border-radius);
+    border-bottom-right-radius: var(--border-radius);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    position: relative;
+    z-index: 10;
+}
+
+.resource-display {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 2px 12px 2px 2px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 16px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    flex-shrink: 1; /* Позволяем элементам сжиматься */
+    min-width: 0; /* Важно для правильного сжатия flex-элементов */
+}
+
+.resource-display img {
+    width: 45px; /* Уменьшаем размер иконки */
+    height: 45px;
+    margin-right: 5px;
+}
+
+/* Анимация для бонуса */
+.resource-display.boosted img {
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+}
+
+.level-display {
+    text-align: center;
+    font-weight: 800;
+    font-size: 12px;
+    color: var(--dark-text);
+}
+
+.level-text {
+    margin-bottom: 4px;
+}
+
+.xp-bar-container {
+    width: 100px;
+    height: 10px;
+    background-color: #e0e0e0;
+    cursor: pointer; /* Добавлено: Указывает, что элемент кликабельный */
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+#xp-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #ffd700, var(--primary-orange));
+    border-radius: 5px;
+    transition: width 0.5s ease-out;
+}
+
+.level-display:hover {
+    transform: scale(1.05); /* Небольшое увеличение при наведении */
+    transition: transform 0.2s;
+}
+
+/* === Кнопка сбора оффлайн дохода === */
+.offline-claim-button {
+    position: absolute;
+    top: 80px; /* Под верхней панелью */
+    right: 15px;
+    z-index: 20;
+    background-color: var(--primary-green);
+    color: var(--light-text);
+    border: 2px solid var(--light-text);
+    border-radius: 50px;
+    padding: 8px 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    cursor: pointer;
+    animation: pulse-location 2s infinite;
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+.offline-claim-button:active {
+    transform: scale(0.95);
+}
+
+.offline-claim-button.hidden {
+    opacity: 0;
+    transform: scale(0.8);
+    pointer-events: none;
+}
+
+
+/* === Игровая сцена === */
+#game-scene {
+    flex-grow: 1; /* Занимает все доступное пространство */
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    z-index: 1; /* Чтобы быть над псевдо-элементом фона */
+}
+
+#scene-home, #scene-character, #scene-car {
+    position: absolute;
+    transition: transform 0.1s ease-out, opacity 0.5s ease;
+    -webkit-user-drag: none; /* Запрет перетаскивания */
+    user-select: none; /* Запрет выделения */
+}
+
+#scene-home {
+    width: 78vw; /* Увеличил на 20% (65 * 1.2) */
+    max-width: 390px; /* Ограничение для больших экранов */
+    z-index: 10;
+    opacity: 0.9;
+    right: -5%; /* Сдвинул еще левее, чтобы компенсировать размер */
+    bottom: 40%; /* Поднял выше */
+}
+
+#scene-character {
+    height: 58vh; /* Скорректировал высоту персонажа */
+    max-height: 400px; /* Ограничение для больших экранов */
+    z-index: 30;
+    right: 5%; /* Скорректировал позицию */
+    bottom: 0%; /* Скорректировал позицию */
+    cursor: pointer;
+    animation: breathe 4s ease-in-out infinite;
+}
+
+#scene-car {
+    width: 55vw; /* Сделал машину меньше */
+    max-width: 275px; /* Ограничение для больших экранов */
+    z-index: 20;
+    left: -5%; /* Сдвинул машину еще левее */
+    bottom: 35%; /* Поднял машину еще выше */
+    cursor: pointer;
+}
+
+/* Тени под объектами */
+#scene-character::after, #scene-car::after, #scene-home::after {
+    content: '';
+    position: absolute;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 50%;
+    filter: blur(10px);
+}
+
+#scene-character::after {
+    width: 60%;
+    height: 15px;
+    bottom: 15px; /* Скорректировал тень */
+    left: 20%;
+    z-index: -1;
+}
+
+#scene-car::after {
+    width: 80%;
+    height: 15px; /* Скорректировал тень */
+    bottom: 5px; /* Скорректировал тень */
+    left: 10%;
+    z-index: -1;
+}
+
+#scene-home::after {
+    width: 90%;
+    height: 25px;
+    bottom: 0px; /* Скорректировал тень */
+    left: 5%;
+    z-index: -1;
+    filter: blur(15px);
+    background: rgba(0, 0, 0, 0.25);
+}
+
+#scene-character.clicked {
+    transform: scale(0.95);
+}
+
+#scene-car.clicked {
+    animation: car-jump 0.3s ease-out;
+}
+
+#click-animation-container {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 100;
+}
+
+.click-feedback {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--light-text);
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    animation: float-up 1.5s ease-out forwards;
+    user-select: none;
+}
+
+.click-feedback img {
+    width: 28px; /* Увеличил для лучшей видимости и пропорций */
+    height: auto;
+    aspect-ratio: 1 / 1;
+    margin-left: 5px;
+}
+
+@keyframes float-up {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-150px) scale(0.8); opacity: 0; }
+}
+
+@keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+}
+
+@keyframes car-jump {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px) rotate(-1deg); }
+}
+
+/* === Кнопки и навигация === */
+.game-button {
+    padding: 15px 20px;
+    border: none;
+    border-radius: 15px;
+    font-size: 18px;
+    font-weight: 700;
+    font-family: var(--font-family);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: var(--shadow);
+    width: 100%;
+}
+
+.game-button:active {
+    transform: scale(0.97);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+#sell-buttons-container {
+    display: flex;
+    gap: 15px;
+    padding: 0 15px 15px;
+    z-index: 2; /* Выше сцены */
+}
+
+#casino-btn {
+    background-color: #9b59b6; /* Фиолетовый для казино */
+    color: var(--light-text);
+}
+
+#sell-all-btn {
+    background-color: var(--primary-green);
+    color: var(--light-text);
+}
+
+#bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border-top-left-radius: var(--border-radius);
+    border-top-right-radius: var(--border-radius);
+    box-shadow: 0 -4px 15px rgba(0,0,0,0.05);
+    z-index: 10;
+}
+
+.nav-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--dark-text);
+    font-family: var(--font-family);
+}
+
+.nav-icon {
+    font-size: 28px;
+}
+
+.nav-text {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* === Модальные окна === */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.modal:not(.hidden) {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal-content {
+    background-color: var(--bg-color);
+    width: 100%;
+    max-width: 500px;
+    height: 85%;
+    border-top-left-radius: var(--border-radius);
+    border-top-right-radius: var(--border-radius);
+    padding: 20px;
+    position: relative;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.15);
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+}
+
+.modal:not(.hidden) .modal-content {
+    transform: translateY(0);
+}
+
+.modal-content h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+.close-modal-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: #e0e0e0;
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    font-size: 20px;
+    color: #888;
+    cursor: pointer;
+    line-height: 30px;
+    text-align: center;
+}
+
+.modal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 15px;
+    overflow-y: auto;
+    padding: 5px;
+    flex-grow: 1;
+}
+
+#location-panel:not(.hidden) {
+    transform: translateY(0);
+}
+
+.location-panel-header {
+    margin-bottom: 10px;
+}
+
+#back-to-map-btn {
+    background: none;
+    border: none;
+    color: var(--dark-text);
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#location-items-grid {
+    flex-grow: 1;
+    z-index: 2; /* Чтобы карточки были кликабельны */
+}
+
+/* === Стили для модального окна "Телефон" === */
+#phone-modal .modal-content {
+    /* Переопределяем стандартные стили, т.к. у нас свой контейнер */
+    background-color: transparent;
+    box-shadow: none;
+    padding: 0;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+}
+
+.phone-container {
+    width: 90%;
+    max-width: 400px;
+    aspect-ratio: 9 / 19.5; /* Соотношение сторон как у смартфона */
+    background-image: url('gameimages/telefon.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    display: flex;
+    /* Убираем padding и добавляем position: relative для позиционирования дочернего экрана */
+    position: relative;
+}
+
+.phone-screen {
+    /* Используем абсолютное позиционирование для точного размещения */
+    position: absolute;
+    top: 6%;
+    left: 4%;
+    right: 4.5%;
+    bottom: 8%;
+    /* Устанавливаем новое изображение как фон */
+    background-image: url('gameimages/fontelefon.jpg');
+    background-size: cover;
+    background-position: center;
+    border-radius: 30px; /* Скругление углов экрана */
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+    overflow: hidden;
+    /* width и height больше не нужны, они определяются через top/left/right/bottom */
+}
+
+.phone-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--light-text); /* Изменен цвет на белый для читаемости на темном фоне */
+    font-weight: 600;
+    font-size: 14px;
+    flex-shrink: 0;
+    padding: 0 10px;
+    position: relative;
+    height: 30px;
+}
+
+/* Смещаем время для лучшего вида */
+.phone-header .time {
+    position: relative;
+    top: 2px;
+    left: 3px;
+}
+
+.camera-island {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 25px;
+    background-color: #111;
+    border-radius: 20px;
+}
+
+#phone-apps-grid {
+    grid-template-columns: repeat(3, 1fr); /* 3 иконки в ряд */
+    gap: 20px;
+    padding: 20% 10px 20px; /* Добавляем 20% отступ сверху */
+    align-content: flex-start; /* Иконки начинаются сверху */
+}
+
+.app-card {
+    background-color: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    transition: filter 0.2s;
+    filter: brightness(1);
+}
+
+.app-card:hover .app-icon {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15), 0 0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+.app-card:active {
+    transform: scale(0.95);
+    filter: brightness(0.9);
+}
+
+.app-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 15px;
+    margin-bottom: 8px;
+    /* Полностью новый, более яркий стиль */
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15), inset 0 2px 3px rgba(255, 255, 255, 0.2);
+    transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s ease-out;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ИЗМЕНЕНО: Стиль для главных иконок приложений (как у Музыки), которые должны заполнять весь контейнер */
+.app-icon .app-main-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* Стили для изображения товара внутри иконки */
+.app-item-preview {
+    width: 90%;
+    height: 90%;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.3));
+    transform: rotate(-10deg);
+}
+
+/* Применяем разные градиенты для разных типов приложений для разнообразия */
+.app-card[data-app-id*="auto"] .app-icon {
+    background: linear-gradient(135deg, #5D6D7E, #34495E);
+}
+.app-card[data-app-id*="business"] .app-icon {
+    background: linear-gradient(135deg, #1ABC9C, #16A085);
+}
+.app-card[data-app-id*="realty"] .app-icon {
+    background: linear-gradient(135deg, #E67E22, #D35400);
+}
+/* Стиль для иконки музыки */
+.app-card[data-app-id="music"] .app-icon {
+    background: linear-gradient(135deg, #9b59b6, #8e44ad);
+}
+
+.app-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--light-text); /* Изменен цвет на белый для читаемости */
+}
+
+.phone-close-btn {
+    top: 5%; /* Располагаем кнопку закрытия повыше */
+}
+
+/* Панель с товарами внутри приложения */
+#phone-app-panel {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 88%; /* Не на всю высоту, чтобы было видно "челку" */
+    background: var(--bg-color);
+    border-top-left-radius: 25px;
+    border-top-right-radius: 25px;
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+}
+
+#phone-app-panel:not(.hidden) {
+    transform: translateY(0);
+}
+
+.phone-app-panel-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-shrink: 0;
+}
+
+#back-to-apps-btn {
+    background: none;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 5px;
+    margin-right: 10px;
+}
+
+#phone-app-panel-title {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* ИЗМЕНЕНО: Дополнительный стиль для заголовка в плеере */
+#music-player-title {
+    color: #000;
+}
+
+/* === Стили для музыкального плеера === */
+#phone-music-player-panel {
+    /* Стили аналогичны #phone-app-panel, но для плеера */
+}
+/* === Стили для вертикального списка товаров в телефоне === */
+
+/* Переопределяем сетку на одноколоночный список */
+#phone-app-items-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+/* Переопределяем стиль карточки для вида "список" */
+#phone-app-items-grid .item-card {
+    flex-direction: row; /* Картинка слева, контент справа */
+    text-align: left;
+    padding: 12px;
+    gap: 15px;
+}
+
+#phone-app-items-grid .item-card-image {
+    width: 104px; /* Увеличено на 30% */
+    height: 104px; /* Увеличено на 30% */
+    margin-bottom: 0;
+    flex-shrink: 0; /* Запрещаем картинке сжиматься */
+}
+
+#phone-app-items-grid .item-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* Выравниваем текст по левому краю */
+    flex-grow: 1;
+}
+
+/* Стили для списка песен */
+.song-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+.song-item:active {
+    transform: scale(0.98);
+}
+.song-item.playing {
+    background-color: #fff0db;
+    border-left: 4px solid var(--primary-orange);
+}
+.song-icon {
+    font-size: 20px;
+    margin-right: 15px;
+}
+.song-title {
+    font-weight: 600;
+    color: #000; /* ИЗМЕНЕНО: Делаем название песни чёрным */
+}
+
+/* Стили для самого плеера */
+.music-player-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+    padding: 20px;
+    text-align: center;
+}
+#music-track-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #000; /* ИЗМЕНЕНО: Делаем название трека в плеере чёрным */
+    margin-bottom: 30px;
+}
+#music-seeker {
+    width: 100%;
+    margin-bottom: 30px;
+    -webkit-appearance: none;
+    height: 8px;
+    background: #ddd;
+    border-radius: 5px;
+    outline: none;
+}
+#music-seeker::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--primary-orange);
+    cursor: pointer;
+    border-radius: 50%;
+}
+.music-controls {
+    display: flex;
+    gap: 20px;
+}
+.music-controls button {
+    font-size: 32px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+/* Карточки в модалках */
+.item-card {
+    background-color: var(--card-bg);
+    border-radius: 15px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-shadow: var(--shadow);
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.item-card:active {
+    transform: scale(0.96);
+}
+
+.item-card.selected {
+    outline: 3px solid var(--primary-orange);
+}
+
+.item-card.locked {
+    filter: grayscale(1);
+    cursor: not-allowed;
+}
+
+.item-card.sold {
+    filter: grayscale(0.8);
+    cursor: default;
+}
+
+.item-card.sold:active {
+    transform: none; /* Отключаем анимацию нажатия для проданных */
+}
+
+.sold-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(100, 120, 140, 0.6);
+    border-radius: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--light-text);
+    font-weight: 800;
+    font-size: 18px;
+    text-transform: uppercase;
+}
+
+.item-card .lock-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: var(--light-text);
+}
+
+.lock-overlay img {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 10px;
+}
+
+.lock-overlay span {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.item-card-image {
+    width: 100%;
+    height: 80px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+.item-card-name {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 5px;
+    flex-grow: 1;
+}
+
+.item-card-price, .item-card-cps {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--primary-green);
+}
+.item-card-cps {
+    color: var(--primary-orange);
+}
+
+/* Стили для вкладок ТОЛЬКО в гараже */
+#garage-modal .tabs {
+    display: flex;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #eee;
+}
+
+.tab-link {
+    padding: 10px 15px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 20px; /* Увеличил размер для эмодзи */
+    font-weight: 600; /* Оставил, если вдруг эмодзи будут выглядеть лучше с ним */
+    color: #aaa; /* Эмодзи обычно игнорируют это свойство, но для текста оно важно */
+    position: relative;
+}
+
+.tab-link.active {
+    color: var(--dark-text);
+}
+
+.tab-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--primary-orange);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: grid;
+}
+
+/* === Специальные стили для меню выбора игр === */
+#game-selection-modal .modal-grid {
+    display: flex; /* Меняем grid на flex для одного элемента */
+    flex-direction: column;
+}
+
+/* Модалка продажи */
+.small-modal {
+    height: auto;
+    min-height: 300px;
+    text-align: center;
+}
+
+.sell-price-info {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+#sell-slider {
+    width: 100%;
+    margin: 20px 0;
+    -webkit-appearance: none;
+    height: 10px;
+    background: #ddd;
+    border-radius: 5px;
+    outline: none;
+}
+
+#sell-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 25px;
+    height: 25px;
+    background: var(--primary-orange);
+    cursor: pointer;
+    border-radius: 50%;
+}
+
+.slider-info, #sell-revenue {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+/* Модалка офлайн дохода */
+.offline-earnings {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--primary-green);
+    margin: 20px 0;
+}
+
+/* === Утилиты === */
+.hidden {
+    display: none !important;
+}
+
+/* Адаптивность */
+@media (max-height: 680px) {
+    .nav-icon { font-size: 22px; }
+    .nav-text { font-size: 10px; }
+    #bottom-nav { padding: 5px 0; }
+    .game-button { padding: 12px 15px; font-size: 16px; }
+    #sell-buttons-container { padding: 0 10px 10px; gap: 10px; }
+    .modal-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+    .item-card-image { height: 60px; }
+}
+
+/* === Стили для выбора игры в казино === */
+a.game-card { /* Изменяем стиль кнопки-ссылки */
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: row; /* Изменяем направление на горизонтальное */
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    min-height: 200px; /* Увеличиваем высоту для новых фонов */
+    text-decoration: none;
+    color: var(--light-text); /* Делаем текст белым */
+    text-shadow: 0 1px 3px rgba(0,0,0,0.2); /* Добавляем тень тексту */
+    border-top: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+    background-size: cover;
+    background-position: center;
+    /* ИЗМЕНЕНО: Убираем общие background-size и position, настраиваем для каждой кнопки отдельно */
+}
+
+/* Анимация для RGB подсветки */
+/* ИЗМЕНЕНО: Новая анимация для мягкого золотого свечения */
+@keyframes soft-gold-glow {
+    0% { background-color: #221a00; }
+    50% { background-color: #664f00; }
+    100% { background-color: #221a00; }
+}
+
+/* Фон для кнопки "Лохотрон" */
+a.game-card.lohotron-card {
+    /* ИЗМЕНЕНО: Устанавливаем картинку и анимированный фон */
+    background-image: url('gameimages/knopkaloh.jpg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    animation: soft-gold-glow 8s ease-in-out infinite;
+}
+
+/* Стиль для новой кнопки "Слоты" */
+a.game-card.slots-card {
+    /* ИЗМЕНЕНО: Применяем тот же эффект */
+    background-image: url('gameimages/knopkaspin.jpg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: 42% center; /* Смещаем фон еще левее */
+    animation: soft-gold-glow 8s ease-in-out infinite;
+}
+
+.game-card:active, a.game-card:active {
+    transform: scale(0.97);
+}
+
+/* === Стили для модального окна уровней === */
+.level-info-card {
+    background-color: var(--card-bg);
+    border-radius: 15px;
+    padding: 15px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 2px solid transparent;
+}
+
+.level-info-card.current {
+    border-color: var(--primary-orange);
+    background-color: #fffaf0;
+}
+
+.level-info-card h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+    color: var(--dark-text);
+}
+
+.level-info-card p {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary-green);
+}
+
+/* === Новые стили для интерактивных карточек уровней === */
+.level-info-card.clickable {
+    cursor: pointer;
+}
+
+.level-info-card p.level-req-hidden {
+    background-color: #e9ecef;
+    color: var(--dark-text);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-weight: 700;
+    display: inline-block;
+    margin-top: 2px;
+}

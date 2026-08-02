@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🍊 Мандариновый Магнат Абхазии</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="casino.css"> <!-- Стили для казино -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- Верхняя панель ресурсов -->
+        <header id="top-bar">
+            <div class="resource-display">
+                <img src="gameimages/mandarin.png" alt="Мандарины">
+                <span id="mandarin-count">0</span>
+            </div>
+            <div id="level-display-clickable" class="level-display">
+                <div class="level-text">УРОВЕНЬ <span id="player-level">1</span></div>
+                <div class="xp-bar-container">
+                    <div id="xp-bar"></div>
+                </div>
+            </div>
+            <div class="resource-display">
+                <img src="gameimages/dengi.png" alt="Деньги">
+                <span id="money-count">0</span>
+            </div>
+        </header>
+
+        <!-- Кнопка сбора оффлайн дохода -->
+        <button id="claim-offline-btn-ui" class="offline-claim-button hidden">
+            <span class="icon">💰</span>
+            <span id="offline-claim-amount">0</span>
+        </button>
+
+        <!-- Основная игровая сцена -->
+        <main id="game-scene">
+            <div id="click-animation-container"></div>
+            <img id="scene-home" src="gameimages/home1.png" alt="Дом">
+            <img id="scene-character" src="gameimages/pers1.png" alt="Персонаж">
+            <img id="scene-car" src="gameimages/car1.png" alt="Машина">
+        </main>
+
+        <!-- Кнопки продажи -->
+        <div id="sell-buttons-container">
+            <button id="casino-btn" class="game-button">Казино</button>
+            <button id="sell-all-btn" class="game-button">Продать всё</button>
+        </div>
+
+        <!-- Нижняя панель навигации -->
+        <footer id="bottom-nav">
+            <button class="nav-button" data-modal="phone-modal">
+                <span class="nav-icon">📱</span>
+                <span class="nav-text">Телефон</span>
+            </button>
+            <button class="nav-button" data-modal="garage-modal">
+                <span class="nav-icon">🚗</span>
+                <span class="nav-text">Гараж и имущество</span>
+            </button>
+        </footer>
+    <div id="garage-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="close-modal-btn">&times;</button>
+            <h2>Гараж и имущество</h2>
+            <div class="tabs">
+                <button class="tab-link active" data-tab="garage-cars">🚗</button>
+                <button class="tab-link" data-tab="garage-homes">🏠</button>
+                <button class="tab-link" data-tab="garage-businesses">🏢</button>
+                <button class="tab-link" data-tab="garage-characters">🧑</button>
+            </div>
+            <div id="garage-content">
+                <div id="garage-cars" class="tab-content active modal-grid">
+                    <!-- Купленные машины -->
+                </div>
+                <div id="garage-homes" class="tab-content modal-grid">
+                    <!-- Купленные дома -->
+                </div>
+                <div id="garage-businesses" class="tab-content modal-grid">
+                    <!-- Купленные бизнесы -->
+                </div>
+                <div id="garage-characters" class="tab-content modal-grid">
+                    <!-- Доступные персонажи -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- === Модальные окна === -->
+
+    <!-- Модальное окно: Телефон -->
+    <div id="phone-modal" class="modal hidden">
+        <div class="phone-container">
+            <div class="phone-screen">
+                <div class="phone-header">
+                    <span id="phone-time" class="time">9:41</span>
+                    <div class="camera-island"></div>
+                    <span class="icons">📶 🔋</span>
+                </div>
+                <div id="phone-apps-grid" class="modal-grid">
+                    <!-- Приложения будут генерироваться здесь -->
+                </div>
+                <!-- Панель для отображения товаров внутри приложения -->
+                <div id="phone-app-panel" class="hidden">
+                    <div class="phone-app-panel-header">
+                        <button id="back-to-apps-btn">←</button>
+                        <h3 id="phone-app-panel-title"></h3>
+                    </div>
+                    <div id="phone-app-items-grid" class="modal-grid"></div>
+                </div>
+                <!-- Панель для музыкального плеера -->
+                <div id="phone-music-player-panel" class="hidden">
+                    <div class="phone-app-panel-header">
+                        <button id="back-to-music-list-btn">←</button>
+                        <h3 id="music-player-title">Плеер</h3>
+                    </div>
+                    <div class="music-player-body">
+                        <div id="music-track-title">Название трека</div>
+                        <input type="range" id="music-seeker" value="0">
+                        <div class="music-controls">
+                            <button id="music-play-btn">▶️</button>
+                            <button id="music-pause-btn" class="hidden">⏸️</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Кнопка закрытия вынесена за пределы "телефона" для удобства -->
+        <button class="close-modal-btn phone-close-btn">&times;</button>
+    </div>
+
+
+    <!-- Модальное окно: Гараж и Имущество -->
+    <!-- Модальное окно: Продажа мандаринов -->
+    <div id="sell-prompt-modal" class="modal hidden">
+        <div class="modal-content small-modal">
+            <button class="close-modal-btn">&times;</button>
+            <h2>Продажа мандаринов</h2>
+            <p>Сколько мандаринов продать?</p>
+            <p class="sell-price-info">Цена: <span id="mandarin-price">1</span> ₽ за 🍊</p>
+            <input type="range" id="sell-slider" min="1" value="1">
+            <div class="slider-info">
+                <span id="slider-value">1</span> / <span id="slider-max">1</span>
+            </div>
+            <p>Выручка: <strong id="sell-revenue">1</strong> ₽</p>
+            <button id="confirm-sell-btn" class="game-button">Продать</button>
+        </div>
+    </div>
+    <!-- Модальное окно: Офлайн доход -->
+    <div id="offline-modal" class="modal hidden">
+        <div class="modal-content small-modal">
+            <h2>Добро пожаловать!</h2>
+            <p>Пока вас не было, ваши бизнесы принесли:</p>
+            <p class="offline-earnings" id="offline-earnings-amount">0 ₽</p>
+            <button id="claim-offline-earnings-btn" class="game-button">Собрать</button>
+        </div>
+    </div>
+
+    <div id="game-selection-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="close-modal-btn">&times;</button>
+            <h2>Выберите игру</h2>
+            <div class="modal-grid">
+                <!-- Теперь это ссылка, которая откроет казино в новой вкладке -->
+                <a href="casino.html" target="_blank" class="game-card lohotron-card">
+                </a>
+                <!-- Новая кнопка для перехода в слоты -->
+                <a href="slot.html" target="_blank" class="game-card slots-card">
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Новое модальное окно для информации об уровнях -->
+    <div id="levels-info-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="close-modal-btn">&times;</button>
+            <h2>Таблица уровней</h2>
+            <div id="levels-info-grid" class="modal-grid">
+                <!-- Информация об уровнях будет генерироваться здесь -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Глобальный аудио плеер, который будет играть музыку везде -->
+    <audio id="global-audio-player"></audio>
+
+    <script src="script.js"></script>
+</body>
+</html>

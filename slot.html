@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Слоты - Мандариновый Магнат</title>
+    <link rel="stylesheet" href="slot.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Основной контейнер игры -->
+    <div class="game-wrapper">
+        <!-- Кнопка возврата -->
+        <button id="slot-exit-btn" class="back-button">Выход</button>
+
+        <!-- Игровая зона -->
+        <div class="slot-machine">
+            <!-- Панель баланса и фриспинов -->
+            <div class="balance-panel">
+                <div class="balance-box">
+                    <span class="balance-label">БАЛАНС</span>
+                    <span id="slot-balance" class="balance-value">0 ₽</span>
+                </div>
+                <div class="balance-box">
+                    <span class="balance-label">ФРИСПИНЫ</span>
+                    <span id="freespins-count" class="balance-value">0</span>
+                </div>
+            </div>
+
+            <!-- Барабаны (сетка) -->
+            <div id="slot-grid" class="slot-grid">
+                <!-- Ячейки будут генерироваться здесь -->
+            </div>
+
+            <!-- Панель управления -->
+            <div class="controls-panel">
+                <div class="bet-control">
+                    <label for="bet-input">СТАВКА</label>
+                    <input type="number" id="bet-input" value="100" min="10">
+                </div>
+                <button id="spin-button" class="spin-button">
+                    <img src="gameimages/onespin.png" alt="Spin">
+                </button>
+            </div>
+        </div>
+
+        <!-- Панель ввода/вывода средств -->
+        <div class="transfer-panel">
+            <div class="transfer-box">
+                <div class="last-win-display">
+                    <span>ПОСЛЕДНИЙ ВЫИГРЫШ</span>
+                    <strong id="last-win-amount">0 ₽</strong>
+                </div>
+                <div class="total-balance">
+                    <span>Общий баланс:</span>
+                    <strong id="total-money">0 ₽</strong>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="transfer-amount" placeholder="Сумма">
+                    <div class="buttons">
+                        <button id="deposit-btn">Ввести</button>
+                        <button id="withdraw-btn">Вывести</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Элемент для отображения выигрыша -->
+    <div id="win-popup" class="win-popup hidden">
+        <span id="win-amount"></span>
+    </div>
+
+    <script src="slot.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+/* === Общие стили для страницы казино === */
+.casino-body {
+    /* Изменено: Возвращаем фон, как в слотах */
+    background-image: url('gameimages/kazino.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    padding: 15px;
+    color: #fff; /* Устанавливаем белый цвет текста по умолчанию */
+}
+
+/* === Контейнер слот-машины === */
+.slot-machine {
+    /* Изменено: Делаем фон полупрозрачным, как в слотах */
+    background: rgba(40, 10, 10, 0.7);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 20px;
+    padding-top: 60px; /* Отступ сверху для кнопки "Выход" */
+    box-shadow: 0 0 30px rgba(255, 193, 7, 0.5);
+    border: 2px solid #ffc107; /* Золотая рамка, как в слотах */
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+    text-align: center;
+}
+
+/* === Кнопка "Выход" (бывший домик) === */
+.home-button {
+    position: absolute;
+    top: 10px; /* Размещаем выше */
+    left: 15px; /* Сдвигаем влево */
+    width: auto !important; /* Убираем фиксированную ширину */
+    padding: 8px 18px !important; /* Задаем новые отступы */
+    font-size: 14px !important;
+    background: rgba(40, 10, 10, 0.8) !important;
+    border: 1px solid #ffc107 !important;
+    color: #ffc107 !important;
+    border-radius: 50px !important; /* Делаем овальной */
+}
+
+/* === Дисплей баланса === */
+.slot-display {
+    background-color: rgba(0,0,0,0.4);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255, 193, 7, 0.5);
+}
+
+.display-label {
+    color: #cccccc;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.display-value {
+    color: #fff;
+    font-size: 28px; /* Немного увеличим для акцента */
+    font-weight: 700;
+}
+
+/* === Барабаны === */
+.reels-container {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.reel-window {
+    width: 80px;
+    height: 80px;
+    background-color: rgba(0,0,0,0.2);
+    border: 2px solid rgba(255, 193, 7, 0.5);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.reel {
+    /* Изменено: Убираем центрирование, reel теперь контейнер для ленты */
+    width: 100%;    
+    align-self: flex-start; /* ИЗМЕНЕНО: Выравниваем ленту по верху, чтобы анимация работала правильно */
+}
+
+.reel-symbol {
+    height: 80px; /* Высота символа равна высоте окна */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 50px;
+    color: #ffc107;
+}
+
+/* === Дисплей выигрыша === */
+.win-display {
+    min-height: 24px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #ffd700;
+    margin-bottom: 20px;
+}
+
+/* === Панель управления === */
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Переопределяем стили для кнопок внутри казино */
+.controls .game-button {
+    width: 100%;
+    background-color: #ffc107;
+    color: #1a0a0a;
+    border: none;
+}
+
+.controls .game-button:hover {
+    background-color: #e0a800;
+}
+
+/* Стили для поля ввода ставки */
+#casino-bet-input {
+    background-color: rgba(0,0,0,0.4);
+    border: 1px solid #ffc107;
+    color: #fff;
+    text-align: center;
+}
+
+/* Адаптивность для казино */
+@media (max-width: 360px) {
+    .reel-window {
+        width: 70px;
+        height: 70px;
+    }
+}

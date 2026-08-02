@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Казино "Лохотрон"</title>
+    <!-- Подключаем общие стили и стили казино -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="casino.css">
+</head>
+<body class="casino-body">
+
+    <!-- Это и есть внешний вид казино -->
+    <div class="slot-machine">
+        <button id="casino-home-btn" class="game-button home-button">Выход</button>
+        <div class="slot-display">
+            <div class="display-label">ВАШ БАЛАНС</div>
+            <div id="casino-player-balance" class="display-value">0 ₽</div>
+        </div>
+        <div class="reels-container">
+            <div class="reel-window">
+                <div class="reel" id="reel1"></div>
+            </div>
+            <div class="reel-window">
+                <div class="reel" id="reel2"></div>
+            </div>
+            <div class="reel-window">
+                <div class="reel" id="reel3"></div>
+            </div>
+        </div>
+        <div id="casino-win-display" class="win-display"></div>
+        <div class="controls">
+            <input type="number" id="casino-bet-input" class="game-button" placeholder="Ваша ставка">
+            <button id="casino-spin-btn" class="game-button">Крутить</button>
+            <button id="casino-withdraw-btn" class="game-button">Вывести</button>
+        </div>
+    </div>
+
+    <!-- Подключаем логику казино -->
+    <script src="casino.js"></script>
+</body>
+</html>
